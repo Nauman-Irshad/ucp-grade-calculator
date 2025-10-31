@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UCP Grade Calculator - Nauman Irshad</title>
+  <style>
+    :root {
+      --bg:#0f172a;
+      --card:#0b1220;
+      --glass:rgba(255,255,255,0.03);
+      --accent:#7c3aed;
+    }
+
+    body {
+      margin:0;
+      font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:linear-gradient(180deg,#071129 0%, #071733 100%);
+      color:#e6eef8;
+      min-height:100vh;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:40px 16px;
+    }
+
+    /* Header / Brand */
+    .brand {
+      position:relative;
+      padding:18px;
+      border-radius:12px;
+      background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      box-shadow:0 6px 20px rgba(2,6,23,0.6);
+      display:flex;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+      justify-content:center;
+      text-align:center;
+    }
+
+    .logo {
+      width:56px;
+      height:56px;
+      border-radius:12px;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#0b1220;
+      border:2px solid rgba(255,255,255,0.1);
+      flex-shrink:0;
+    }
+
+    .logo img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      border-radius:12px;
+    }
+
+    .name {
+      font-size:22px;
+      font-weight:800;
+      font-style:italic;
+      background:linear-gradient(45deg, #ff7ab6, #7c3aed);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      letter-spacing:1px;
+    }
+
+    .title {
+      font-size:18px;
+      font-weight:700;
+      font-style:italic;
+      color:#c5c5ff;
+      letter-spacing:0.5px;
+      margin-top:4px;
+    }
+
+    .subtitle, .cgpa-title {
+      font-size:16px;
+      font-weight:600;
+      font-style:italic;
+      color:#b0b0b0;
+      letter-spacing:0.5px;
+      margin-top:2px;
+    }
+
+    /* Main card */
+    .card {
+      width:100%;
+      max-width:980px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;
+      padding:18px;
+      box-shadow:0 10px 30px rgba(2,6,23,0.6);
+    }
+
+    .top-row {
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .left, .right {
+      flex:1;
+      min-width:220px;
+      text-align:center;
+    }
+
+    .right {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+
+    hr.sep {
+      border:none;
+      height:1px;
+      background:linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0));
+      margin:16px 0;
+      border-radius:2px;
+    }
+
+    label {
+      display:block;
+      font-size:13px;
+      color:#d8e6ff;
+      margin-bottom:6px;
+    }
+
+    input[type=number] {
+      width:100%;
+      max-width:240px;
+      padding:10px;
+      border-radius:8px;
+      border:1px solid #111;
+      background:transparent;
+      color:inherit;
+      font-size:14px;
+      text-align:center;
+    }
+
+    .inputs {
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:flex-end;
+      justify-content:center;
+      text-align:center;
+    }
+
+    .grades-container {
+      margin-top:16px;
+      border-radius:12px;
+      padding:14px;
+      background:linear-gradient(90deg,#ff7ab6, #7c3aed, #00d4ff);
+      background-size:300% 300%;
+      animation:rainbow 8s ease infinite;
+    }
+
+    @keyframes rainbow {
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    .table {
+      background:rgba(255,255,255,0.04);
+      padding:12px;
+      border-radius:10px;
+      overflow-x:auto;
+    }
+
+    .row {
+      display:grid;
+      grid-template-columns:1fr 140px 80px;
+      gap:10px;
+      align-items:center;
+      padding:8px;
+      border-radius:8px;
+      margin-bottom:8px;
+      background:rgba(0,0,0,0.06);
+      min-width:320px;
+    }
+
+    select {
+      width:100%;
+      padding:10px;
+      border-radius:8px;
+      border:1px solid rgba(0,0,0,0.08);
+      background:rgba(255,255,255,0.02);
+      color:inherit;
+    }
+
+    .controls {
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+
+    button {
+      padding:10px 14px;
+      border-radius:10px;
+      border:none;
+      cursor:pointer;
+      font-weight:700;
+    }
+
+    .btn-calc {
+      background:#10b981;
+      color:white;
+      width:100%;
+      max-width:200px;
+    }
+
+    .btn-clear {
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.08);
+      color:inherit;
+      width:100%;
+      max-width:200px;
+    }
+
+    .result {
+      margin-top:14px;
+      font-weight:700;
+      font-size:16px;
+      text-align:center;
+    }
+
+    .disclaimer {
+      margin-top:14px;
+      padding:12px;
+      border-radius:10px;
+      background:rgba(0,0,0,0.06);
+      font-size:13px;
+      color:#e4eefc;
+    }
+
+    .graph-container {
+      margin-top:20px;
+      background:rgba(255,255,255,0.05);
+      border-radius:10px;
+      padding:14px;
+      text-align:center;
+    }
+
+    .bar-bg {
+      width:100%;
+      height:22px;
+      background:rgba(255,255,255,0.1);
+      border-radius:10px;
+      overflow:hidden;
+      margin:8px 0;
+    }
+
+    .bar-fill {
+      height:100%;
+      width:0%;
+      border-radius:10px;
+      background:linear-gradient(90deg, #ff7ab6, #7c3aed, #00d4ff);
+      background-size:300% 300%;
+      animation:rainbow 6s ease infinite;
+      transition:width 1s ease-in-out;
+    }
+
+    .graph-label {
+      font-size:13px;
+      opacity:0.9;
+      margin-top:4px;
+    }
+
+    /* 📱 Mobile Responsive */
+    @media (max-width:720px) {
+      .row {
+        grid-template-columns:1fr 100px 60px;
+      }
+
+      .title {
+        font-size:17px;
+      }
+
+      .name {
+        font-size:20px;
+      }
+
+      .logo {
+        width:70px;
+        height:70px;
+      }
+
+      body {
+        padding:20px 10px;
+      }
+
+      .inputs input {
+        max-width:100%;
+      }
+
+      button {
+        font-size:14px;
+      }
+    }
+
+    @media (max-width:480px) {
+      .row {
+        grid-template-columns:1fr 1fr 60px;
+      }
+      .grades-container {
+        padding:10px;
+      }
+      .result {
+        font-size:15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="card" role="main">
+    <div class="top-row">
+      <div class="left">
+        <div class="title">UCP Grade Calculator</div>
+        <div class="cgpa-title">CGPA Calculator</div>
+      </div>
+
+      <div class="right">
+        <div class="logo">
+          <img src="logo.jpg" alt="Nauman Irshad">
+        </div>
+        <div class="name">Nauman Irshad</div>
+        <div class="cgpa-title">CGPA Calculator</div>
+      </div>
+    </div>
+
+    <hr class="sep" />
+
+    <div class="inputs">
+      <div>
+        <label for="currentCgpa">Current CGPA</label>
+        <input id="currentCgpa" type="number" step="0.01" min="0" max="4" placeholder="e.g. 3.25" oninput="validateNumber(this, 0, 4)">
+      </div>
+
+      <div>
+        <label for="currentCredits">Credits accepted (Max 132)</label>
+        <input id="currentCredits" type="number" step="1" min="0" max="132" placeholder="e.g. 90" oninput="validateCredits(this)">
+      </div>
+
+      <div style="display:flex;flex-direction:column;justify-content:flex-end">
+        <button class="btn-calc" onclick="calculateCgpa()">Calculate</button>
+      </div>
+    </div>
+
+    <div class="grades-container">
+      <div class="table">
+        <div class="row" style="font-weight:800;background:transparent;color:#fff">
+          <div>Course Grade</div>
+          <div>Credit Hours</div>
+          <div style="text-align:center">Points</div>
+        </div>
+
+        <div id="rows"></div>
+
+        <div class="controls">
+          <button class="btn-clear" onclick="clearAll()">Clear</button>
+        </div>
+
+        <div class="result" id="result">SGPA: — | New CGPA: —</div>
+
+        <div class="graph-container" id="graphContainer" style="display:none;">
+          <div>
+            <div class="graph-label">SGPA Progress</div>
+            <div class="bar-bg"><div class="bar-fill" id="sgpaBar"></div></div>
+          </div>
+          <div>
+            <div class="graph-label">New CGPA Progress</div>
+            <div class="bar-bg"><div class="bar-fill" id="cgpaBar"></div></div>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          <strong>Note:</strong> Please note that this tool is not an official product endorsed or maintained by UCP's administration, and discrepancies may arise in calculations compared to official methods.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const gradePoints = {
+      'A':4.00,'A-':3.67,'B+':3.33,'B':3.00,'B-':2.67,
+      'C+':2.33,'C':2.00,'C-':1.67,'D+':1.33,'D':1.00,'F':0.00
+    };
+
+    const rowsContainer = document.getElementById('rows');
+    for(let i=0;i<7;i++) addRow();
+
+    function addRow(){
+      const row=document.createElement('div');
+      row.className='row';
+
+      const gradeSel=document.createElement('select');
+      gradeSel.innerHTML=`<option value="" selected>Select</option>`+
+        Object.keys(gradePoints).map(g=>`<option value="${g}">${g}</option>`).join('');
+      gradeSel.onchange=()=>updatePoints(spanPoints, gradeSel.value);
+
+      const creditSel=document.createElement('select');
+      creditSel.innerHTML=`<option value="" selected>Select</option>`+
+        [1,2,3,4].map(c=>`<option value="${c}">${c}</option>`).join('');
+
+      const spanPoints=document.createElement('div');
+      spanPoints.style.textAlign='center';
+      spanPoints.textContent='-';
+
+      row.appendChild(gradeSel);
+      row.appendChild(creditSel);
+      row.appendChild(spanPoints);
+
+      rowsContainer.appendChild(row);
+    }
+
+    function updatePoints(el, grade){
+      el.textContent = grade ? gradePoints[grade].toFixed(2) : '-';
+    }
+
+    function validateNumber(el, min=0, max=4){
+      if(el.value==='') return;
+      let v=parseFloat(el.value);
+      if(isNaN(v)) el.value='';
+      else {
+        if(v<min) el.value=min;
+        if(max!==undefined && v>max) el.value=max;
+      }
+    }
+
+    function validateCredits(el){
+      let val=parseInt(el.value);
+      if(isNaN(val) || val<0) el.value='';
+      if(val>132) el.value=132;
+    }
+
+    function calculateCgpa(){
+      const currCgpa=parseFloat(document.getElementById('currentCgpa').value);
+      const currCredits=parseInt(document.getElementById('currentCredits').value);
+      const resultEl=document.getElementById('result');
+
+      if(isNaN(currCgpa) || isNaN(currCredits)){
+        alert('Please enter your current CGPA and credits.');
+        return;
+      }
+
+      let addedQuality=0, addedCredits=0;
+      const rows=rowsContainer.children;
+      for(let r of rows){
+        const [gradeSel, creditSel]=r.getElementsByTagName('select');
+        const grade=gradeSel.value;
+        const credit=parseInt(creditSel.value);
+        if(grade && !isNaN(credit)){
+          addedQuality+=gradePoints[grade]*credit;
+          addedCredits+=credit;
+        }
+      }
+
+      if(addedCredits===0){
+        alert('Please select at least one course.');
+        return;
+      }
+
+      const sgpa=addedQuality/addedCredits;
+      const totalQuality=(currCgpa*currCredits)+addedQuality;
+      const totalCredits=currCredits+addedCredits;
+      let newCgpa=totalQuality/totalCredits;
+
+      newCgpa=Math.min(4, parseFloat(newCgpa.toFixed(2)));
+      const sgpaRounded=Math.min(4, parseFloat(sgpa.toFixed(2)));
+
+      resultEl.textContent=`SGPA: ${sgpaRounded.toFixed(2)} | New CGPA: ${newCgpa.toFixed(2)} (Total Credits: ${totalCredits})`;
+
+      const graphContainer=document.getElementById('graphContainer');
+      const sgpaBar=document.getElementById('sgpaBar');
+      const cgpaBar=document.getElementById('cgpaBar');
+
+      graphContainer.style.display='block';
+      sgpaBar.style.width=(sgpaRounded/4*100)+'%';
+      cgpaBar.style.width=(newCgpa/4*100)+'%';
+    }
+
+    function clearAll(){
+      document.getElementById('currentCgpa').value='';
+      document.getElementById('currentCredits').value='';
+      const rows=rowsContainer.children;
+      for(let r of rows){
+        const selects=r.getElementsByTagName('select');
+        selects[0].value='';
+        selects[1].value='';
+        r.querySelector('div').textContent='-';
+      }
+      document.getElementById('result').textContent='SGPA: — | New CGPA: —';
+      document.getElementById('graphContainer').style.display='none';
+    }
+  </script>
+</body>
+</html>
